@@ -6,6 +6,7 @@
 #include "eeprom_utils.h"
 #include "common_utils.h"
 #include "reboot_utils.h"
+#include "led_utils.h"
 
 #include "src/configuration_page.h"
 #include "src/exploitation_page.h"
@@ -289,6 +290,7 @@ void setup() {
 
     ws_server_init(static_conf.portWs);                                 // Initialisation du service WebSocket Server
     ws_client_init(&tic_conf);                                          // Initialisation du service WebSocket Client
+    led_init(TIMEOUT_LED_LENT);                                         // Clignotement lent de la LED
   }
   else                                                                  // L'equipement est vierge
   {
@@ -317,6 +319,7 @@ void setup() {
     web_server.on("/end",HTTP_POST,handle_action_configuration_button);
 
     wifi_equipments = WiFi.scanNetworks();                              // Scan des reseaux Wifi disponibles
+    led_init(TIMEOUT_LED_RAPI);                                         // Clignotement rapide de la LED
   }
   
   sm_heater_init(&static_conf,&volatile_conf);                          // Initialisation du service HEATER
@@ -345,4 +348,5 @@ void loop() {
   web_server.handleClient();                                            // Handler du service Web
   ArduinoOTA.handle();                                                  // Handler du service OTA
   reboot_handler();                                                     // Handler du service Reboot
+  led_handler();                                                        // Handler du service LED
 }

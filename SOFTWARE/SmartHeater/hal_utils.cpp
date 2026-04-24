@@ -5,8 +5,9 @@
  */
 void hal_init(void) {
   pinMode(GPIO_DMD_RESET,INPUT_PULLUP);                       // Déclaration de l'entrée GPIO de Reboot
+  pinMode(GPIO_DMD_FORCE,INPUT_PULLUP);                       // Déclaration de l'entrée GPIO de forçage
   pinMode(GPIO_POWER_RELAY,OUTPUT);                           // Déclaration de la sortie Relais
-  UART.begin(9600);
+  pinMode(GPIO_LED_IHM,OUTPUT);                               // Déclaration de la LED
 }
 
 /**
@@ -49,4 +50,11 @@ void hal_set_heater(void) {
  */
 void hal_clear_heater(void) {
   digitalWrite(GPIO_POWER_RELAY,LOW);
+}
+
+/**
+ * \fn void hal_toggle_led(void)
+ */
+void hal_toggle_led(void) {
+  digitalWrite(GPIO_LED_IHM,!digitalRead(GPIO_LED_IHM));              // Toggle de la LED
 }

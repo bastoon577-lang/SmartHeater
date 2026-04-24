@@ -5,10 +5,10 @@
 #include <Arduino.h>
 
 //< Define des In/Out
-#define UART                      Serial                // Communication DBG
-#define GPIO_DMD_FORCE            0                     // GPIO du bouton de forçage manuel
+#define GPIO_DMD_RESET            0                     // GPIO du bouton Reset
 #define GPIO_POWER_RELAY          1                     // GPIO de pilotage du relais
-#define GPIO_DMD_RESET            2                     // GPIO du bouton Reset
+#define GPIO_LED_IHM              2                     // GPIO de la LED
+#define GPIO_DMD_FORCE            3                     // GPIO du bouton de forçage manuel
 
 /**
  * \fn void hal_init(void)
@@ -56,5 +56,10 @@ void hal_set_heater(void);
  */
 void hal_clear_heater(void);
 
+/**
+ * \fn void hal_toggle_led(void)
+ * \brief Fonction permettant de toggle l'état de la LED
+ */
+void hal_toggle_led(void);
 
 #endif
