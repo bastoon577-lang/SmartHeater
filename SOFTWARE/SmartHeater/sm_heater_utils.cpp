@@ -16,9 +16,10 @@ static HEATER_t heater;
  * \brief Fonction permettant d'initialiser le vecteur papp
  */
 static void sm_init_papp_average(void) {
+  // Suppression du vecteur complet
   for(uint8_t i=0;i<PAPP_SIZE_MOY;i++)
     heater.papp[i] = 0xFFFF;
-  heater.papp_index = 0;
+  heater.papp_index = 0;                                        // Initialisation de l'index courant
 }
 
 /**
@@ -140,30 +141,51 @@ static void sm_heater_process(uint8_t *try_connexions) {
     switch (heater.parameters.state)
     {
       case power_state_default:
+        sm_init_papp_average();                                 // Réinitialisation du vecteur PAPP
         next_state = power_state_inactive;                      // Recallage propre à la reconnexion
-        sm_init_papp_average();
         break;
 
+      /*
+       * Le compteur Linky ne fournit plus d'énergie, les PV ont pris le relais.
+       *      -> Tentative de mise sous tension du ballon d'eau chaude afin de vérifier les conséquences.
+       */
       case power_state_inactive:
-        if (papp_moy == 0) {                                    // Le compteur Linky ne fournit plus d'énergie
-          next_state = power_state_active;
+        if (papp_moy == 0) {
+          sm_init_papp_average();                               // Réinitialisation du vecteur PAPP
+          next_state = power_state_check;                       // Passage en mode check
         }
         break;
 
+      /*
+       * Le compteur Linky fournie plus une énergie instantanée supérieure au seuil positionné.
+       *      -> Mise hors tension du ballon d'eau chaude
+       * Le compteur Linky fournie une puissance moyenne inférieure au seuil positionné.
+       *      -> Passage en mode d'exploitation normal
+       */
+      case power_state_check:
+        if (tic_data.papp > stop_threshold) {
+          sm_init_papp_average();                               // Réinitialisation du vecteur PAPP
+          next_state = power_state_inactive;                    // Passage en mode inactif
+        } else if (papp_moy < stop_threshold) {
+          next_state = power_state_active;                      // Passage en mode normal
+        }
+        break;
+
+      /*
+       * Le seuil minimal de puissance solaire est atteint, les PV ne fournissent pas assez ou des équippements consomment
+       *      -> Mise hors tension du ballon d'eau chaude
+       */
       case power_state_active:
-        if (papp_moy >= stop_threshold) {                       // Le seuil de puissance solaire est atteint
-          next_state = power_state_inactive;
-          sm_init_papp_average();
+        if (papp_moy > stop_threshold) {
+          sm_init_papp_average();                               // Réinitialisation du vecteur PAPP
+          next_state = power_state_inactive;                    // Passage en mode inactif
         }
         break;
 
       case power_state_force:
-        next_state = power_state_inactive;
-        sm_init_papp_average();
-        break;
-
       default:
-        next_state = power_state_inactive;
+        sm_init_papp_average();                                 // Réinitialisation du vecteur PAPP
+        next_state = power_state_inactive;                      // Passage en mode inactif
         break;
     }  
   }
@@ -176,6 +198,7 @@ static void sm_heater_process(uint8_t *try_connexions) {
   switch (heater.parameters.state) {
     case power_state_active:
     case power_state_force:
+    case power_state_check:
       heater.is_power_active = 1;
       break;
       

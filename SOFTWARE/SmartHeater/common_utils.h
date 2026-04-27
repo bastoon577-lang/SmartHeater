@@ -68,7 +68,8 @@ typedef struct
 typedef enum 
 {
   power_state_inactive            = 10,
-  power_state_active              = 20,
+  power_state_check               = 20,
+  power_state_active              = 21,
   power_state_default             = 30,
   power_state_force               = 40
 }POWER_STATE_e;

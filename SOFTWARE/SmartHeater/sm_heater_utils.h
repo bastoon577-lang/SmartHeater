@@ -10,7 +10,7 @@
 //< Defines autres
 #define NB_LIMIT_TRY_CONNEXIONS   2         // Nombre d'essais de connexions avant passage en charge dégradée
 #define TIMEOUT_HEATER_PROCESS    1000      // Temps de scrutation de la boucle principale de gestion
-#define PAPP_SIZE_MOY             60        // Nombre d'échantillons de PAPP
+#define PAPP_SIZE_MOY             60        // Profondeur de PAPP Moyen
 
 //< Structure de données SmartHeater
 typedef struct
@@ -18,8 +18,8 @@ typedef struct
   VOLATILE_CONF_FIELDS_t *volatile_conf;    // Pointeur sur les données VOLATILE_CONF_FIELDS_t
   STATIC_CONF_FIELDS_t *static_conf;        // Pointeur vers la structure STATIC_CONF_FIELDS_t
   POWER_PARAMETERS_t parameters;            // Paramètres d'alimentation du ballon d'eau chaude
-  uint16_t papp[PAPP_SIZE_MOY];             // Buffer de données PAPP
-  uint8_t papp_index;
+  uint16_t papp[PAPP_SIZE_MOY];             // Vecteur de données PAPP
+  uint8_t papp_index;                       // Index courant dans le vecteur PAPP
   uint8_t is_power_active      :1;          // Bitfield d'état d'alimentation du chauffe eau
   uint8_t is_hc_active         :1;          // Bitfield d'heures creuses en cours...
   uint8_t RUF                  :6;          // Réservé Usage Futur

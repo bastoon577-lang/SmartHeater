@@ -179,7 +179,7 @@ static void handle_action_exploitation_button() {
   else if(post_data.endsWith("force"))
     volatile_conf.force = !volatile_conf.force;
   else if(post_data.endsWith("seu1m"))
-    volatile_conf.threshold = (volatile_conf.threshold >= 5)?volatile_conf.threshold-5:0;
+    volatile_conf.threshold = (volatile_conf.threshold > 5)?volatile_conf.threshold-5:5;
   else if(post_data.endsWith("seu1p"))
     volatile_conf.threshold = (volatile_conf.threshold <= 95)?volatile_conf.threshold+5:100;
   else if(post_data.endsWith("reset"))

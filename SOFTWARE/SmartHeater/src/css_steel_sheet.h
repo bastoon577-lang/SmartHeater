@@ -170,6 +170,10 @@ width: 35px;
 height: 60px;
 border-radius: 5px;
 }
+.heater.orange .heater-level div{
+animation: fade 1s infinite alternate;
+background-color: #e36145;
+}
 .heater.red .heater-level div{
 animation: fade 1s infinite alternate;
 background-color: #c02d2a;
